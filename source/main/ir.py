@@ -85,19 +85,17 @@ class IR:
         """
         self.c.execute(self.services, regionless)
 
-    def execute_logs(self, regionless, start, end):
+    def execute_logs(self, start, end):
         """Run the logs extraction main function.
         
         Parameters
         ----------
-        regionless : str
-            'not-all' if the tool is used on only one region. First region to run the tool on otherwise
         start : str
             Start date of the logs collected
         end : str
             End date of the logs collected
         """
-        self.l.execute(self.services, regionless, start, end)
+        self.l.execute(self.services, start, end)
 
     def execute_analysis(self, queryfile, exists, timeframe):
         """Run the logs analysis main function.

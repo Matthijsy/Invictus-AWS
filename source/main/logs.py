@@ -51,15 +51,13 @@ class Logs:
 
         print("[+] Logs Extraction test passed\n")
 
-    def execute(self, services, regionless, start, end):
+    def execute(self, services, start, end):
         """Main function of the class. Run every logs extraction function and then write the results where asked
 
         Parameters
         ----------
         services : list
             Array used to write the results of the different configuration functions
-        regionless : str
-            "not-all" if the tool is used on only one region. First region to run the tool on otherwise
         start : str
             Start time for logs collection
         end : str  

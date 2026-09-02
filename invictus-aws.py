@@ -208,7 +208,7 @@ def run_steps(dl, region, first_region, steps, start, end, source, output, catal
 
         if "3" in steps:
             try:
-                logs = ir.execute_logs(first_region, start, end)
+                logs = ir.execute_logs(start, end)
                 if logs == "0":
                     print(f"{ERROR} Be aware that no Cloudtrail logs were found.")
             except Exception as e: 
