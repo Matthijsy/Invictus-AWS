@@ -72,9 +72,8 @@ class Logs:
 
         self.services = services
 
-        if regionless == self.region or regionless == "not-all":
-            self.get_logs_s3()
-            self.get_logs_cloudtrail_logs(start, end)
+        self.get_logs_s3()
+        self.get_logs_cloudtrail_logs(start, end)
 
         self.get_logs_wafv2()
         self.get_logs_vpc()
@@ -450,7 +449,7 @@ class Logs:
 
         if s3_list["count"] == -1:
 
-            elements = s3_lookup()
+            elements = s3_lookup(self.region)
 
             if len(elements) == 0:
                 self.display_progress(0, "s3")

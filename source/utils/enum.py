@@ -4,7 +4,7 @@ from source.utils.utils import fix_json, try_except
 import source.utils.utils
 from tqdm import tqdm
 
-def s3_lookup():
+def s3_lookup(region=None):
     """Return all existing buckets.
     
     Returns
@@ -12,13 +12,10 @@ def s3_lookup():
     elements : list
         List of the existing buckets
     """
-    response = try_except(source.utils.utils.S3_CLIENT.list_buckets)
+    response = try_except(source.utils.utils.S3_CLIENT.list_buckets, BucketRegion=region)
     buckets = fix_json(response)
 
-    elements = []
-    elements = buckets.get("Buckets", [])
-
-    return elements
+    return buckets.get("Buckets", [])
 
 def ec2_lookup():
     """Return all ec2 instances.
