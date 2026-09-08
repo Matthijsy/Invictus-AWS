@@ -73,7 +73,40 @@ def simple_paginate(client, command, **kwargs):
     except Exception as e:
         print(f"[!] invictus-aws.py: error: {str(e)}")  
 
-    return elements  
+    return elements
+
+
+def paginate_yield(client, command, array, **kwargs):
+    """Do the same as the previous function, but we can then filter the results on a specific part of the response.
+
+    Parameters
+    ----------
+    client : str
+        Name of the client used to call the request (S3, LAMBDA, etc)
+    command : str
+        Command executed
+    array : str
+        Filter added to get a specific part of the results
+    **kwargs : list, optional
+        List of parameters to add to the command.
+
+    Returns
+    -------
+    elements : list
+        List of the results of the command
+    """
+    paginator = client.get_paginator(command)
+
+    try:
+        with tqdm(desc=f"[+] Getting {client.meta.service_model.service_name.upper()} data", leave=False) as pbar:
+            for page in paginator.paginate(**kwargs):
+                page.pop("ResponseMetadata", None)
+                page = fix_json(page)
+                yield from page.get(array, [])
+                pbar.update()
+    except Exception as e:
+        if client != source.utils.utils.MACIE_CLIENT and "Macie is not enabled" not in str(e):
+            print(f"[!] invictus-aws.py: error: {str(e)}")
 
 def paginate(client, command, array, **kwargs):
     """Do the same as the previous function, but we can then filter the results on a specific part of the response.
@@ -107,8 +140,6 @@ def paginate(client, command, array, **kwargs):
     except Exception as e:
         if client != source.utils.utils.MACIE_CLIENT and "Macie is not enabled" not in str(e):
             print(f"[!] invictus-aws.py: error: {str(e)}")  
-
-    return elements  
 
 def simple_misc_lookup(client, function, name_token, **kwargs):
     """Return all the results of the command, no matter the number of results. Used by functions not usable by paginate.

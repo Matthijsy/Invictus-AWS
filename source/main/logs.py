@@ -88,19 +88,8 @@ class Logs:
         if self.dl:
             with tqdm(desc="[+] Writing results", leave=False, total = len(self.results)) as pbar:
                 for key, value in self.results.items():
-                    if value["results"] and key != "cloudtrail-logs":
+                    if value["results"]:
                         write_or_dl(key, value, self.confs)
-                    elif key == "cloudtrail-logs":
-                        for el in value["results"]:
-                            trail = el["CloudTrailEvent"]
-                            obj = loads(trail)
-                            dump = dumps(obj, default=str)
-                            create_folder(f"{self.confs}/cloudtrail-logs/")
-                            write_file(
-                                f"{self.confs}/cloudtrail-logs/{obj['eventID']}.json",
-                                "w",
-                                dump,
-                            )
                     pbar.update() 
                     sleep(0.1)
             print(f"[+] Logs extraction results stored in the folder {ROOT_FOLDER}{self.region}/logs_acquisition/")
@@ -237,15 +226,24 @@ class Logs:
         end_date = end.split("-")
         datetime_start = datetime.datetime(int(start_date[0]), int(start_date[1]), int(start_date[2]))
         datetime_end = datetime.datetime(int(end_date[0]), int(end_date[1]), int(end_date[2]))
-        
-        logs = paginate(source.utils.utils.CLOUDTRAIL_CLIENT, "lookup_events", "Events", StartTime=datetime_start, EndTime=datetime_end)
-        if len(logs) == 0:
-            self.display_progress(0, "cloudtrail")
-            return
-        
-        self.results["cloudtrail-logs"]["action"] = 0
-        self.results["cloudtrail-logs"]["results"] = logs
-        self.display_progress(1, "cloudtrail-logs")
+
+        found = False
+        for log in paginate_yield(source.utils.utils.CLOUDTRAIL_CLIENT, "lookup_events", "Events", StartTime=datetime_start, EndTime=datetime_end):
+            trail = log["CloudTrailEvent"]
+            obj = loads(trail)
+            dump = dumps(obj, default=str)
+            create_folder(f"{self.confs}/cloudtrail-logs/")
+            write_file(
+                f"{self.confs}/cloudtrail-logs/{obj['eventID']}.json",
+                "w",
+                dump,
+            )
+            found = True
+
+        if found:
+            self.display_progress(1, "cloudtrail")
+        else:
+            self.display_progress(1, "cloudtrail-logs")
 
     def get_logs_wafv2(self):
         """Retrieve the logs of the existing waf web acls
