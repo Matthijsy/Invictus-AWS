@@ -357,17 +357,14 @@ class Logs:
                     continue
 
                 response = try_except(
-                    eb.request_environment_info, EnvironmentName=name, InfoType="bundle"
-                )
-                response.pop("ResponseMetadata", None)
-                response = fix_json(response)
-                sleep(60)
-
-                response = try_except(
                     eb.retrieve_environment_info, EnvironmentName=name, InfoType="bundle"
                 )
                 response.pop("ResponseMetadata", None)
                 response = fix_json(response)
+
+                if response.get("error"):
+                    print(f"[!] Error while retrieving ELASTICBEANSTALK: {response.get('error')}")
+                    continue
 
                 urls = response["EnvironmentInfo"]
                 if len(urls) > 0:
